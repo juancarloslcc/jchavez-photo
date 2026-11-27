@@ -21,11 +21,9 @@
   p.then(function (res) {
     fotos = res.data || [];
     if (res.error || !fotos.length) {
-      $('gCount').textContent = '';
       grid.outerHTML = '<div class="g-empty"><p class="sf">Muy pronto más fotos.</p><p>Mientras tanto, mira mi trabajo en Instagram <a href="https://www.instagram.com/jchavez.photo/" target="_blank" rel="noopener">@jchavez.photo</a>.</p></div>';
       return;
     }
-    $('gCount').textContent = fotos.length + (fotos.length === 1 ? ' fotografía' : ' fotografías');
     layout(true);
   });
 

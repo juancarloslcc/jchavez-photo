@@ -195,7 +195,7 @@
       b.disabled = !state.sel || ocupada;
       b.classList.toggle('on', on);
       b.classList.toggle('taken', ocupada);
-      b.innerHTML = '<span class="sh">' + j + '</span>' + (ocupada ? '<small>Ocupado</small>' : '');
+      b.innerHTML = '<span class="sh">' + j + '</span>';
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.setAttribute('aria-label', j + (ocupada ? ', ocupado' : ''));
     });
