@@ -16,7 +16,7 @@ window.JC = (function () {
     esencial:  { nombre: 'Esencial',          precio: 'Q700' },
     signature: { nombre: 'Signature',         precio: 'Q900' },
     legacy:    { nombre: 'Legacy',            precio: 'Q1,100' },
-    grupal:    { nombre: 'Graduarse juntos',  precio: 'Q525 por persona' }
+    grupal:    { nombre: 'Graduarse juntos',  precio: 'Q525 por persona', corto: 'Graduarse juntos · Q525 c/u' }
   };
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -140,11 +140,28 @@ window.JC = (function () {
     return (origin || location.origin) + '/api/evento?' + q.toString();
   }
 
+
+  // Une las dos últimas palabras de cada párrafo/título para que nunca quede una palabra sola abajo
+  var hechos = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  function noViudas(root) {
+    (root || document).querySelectorAll('p, li, h1, h2, h3, h4, .when, .cap').forEach(function (el) {
+      if (el.closest('.btn, input, select, textarea, .ts, .tab')) return;
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), last = null, n;
+      while ((n = w.nextNode())) if (n.data.trim()) last = n;
+      if (!last || (hechos && hechos.has(last))) return;
+      var t = last.data.replace(/\s+$/, ''), i = t.lastIndexOf(' ');
+      if (i > 0 && t.length - i < 16) last.data = t.slice(0, i) + ' ' + t.slice(i + 1) + last.data.slice(t.length);
+      if (hechos) hechos.add(last);
+    });
+  }
+  if (document.readyState !== 'loading') setTimeout(noViudas, 0);
+  else document.addEventListener('DOMContentLoaded', function () { noViudas(); });
+
   return {
     CFG: CFG, PAQ: PAQ, MESES: MESES, DIAS: DIAS,
     esc: esc, iso: iso, parseISO: parseISO, fechaLarga: fechaLarga, hora12: hora12,
     paquete: paquete, soloDigitos: soloDigitos, gcalLink: gcalLink,
     correoSolicitud: correoSolicitud, correoConfirmada: correoConfirmada,
-    enviar: enviar, db: db, fotoUrl: fotoUrl, comprimir: comprimir, icsLink: icsLink
+    enviar: enviar, db: db, fotoUrl: fotoUrl, comprimir: comprimir, icsLink: icsLink, noViudas: noViudas
   };
 })();

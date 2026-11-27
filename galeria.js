@@ -58,7 +58,7 @@
       img.onload = function () { img.classList.add('ok'); };
       img.src = JC.fotoUrl(f.thumb);
       b.appendChild(img);
-      if (f.title) { var cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = f.title; b.appendChild(cap); }
+      if (f.title) { var cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = f.title; b.appendChild(cap); JC.noViudas(b); }
       b.addEventListener('click', function () { abrir(i); });
       colEls[k].appendChild(b);
       if (io) { b.style.transitionDelay = (Math.min(i % n, 3) * 0.08) + 's'; io.observe(b); } else b.classList.add('show');

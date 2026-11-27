@@ -127,6 +127,7 @@
     }
     view.innerHTML = list.map(card).join('');
     list.forEach(bind);
+    JC.noViudas(view);
   }
 
   function card(r) {
@@ -279,6 +280,7 @@
         '<div class="bd"><h4>' + esc(s.n) + '</h4><p class="where">' + esc(s.w) + '</p>' + (s.tip ? '<p class="tip">' + esc(s.tip) + '</p>' : '') +
         '<div class="row">' + botones + '</div></div></article>';
     }).join('');
+    JC.noViudas(box);
     box.querySelectorAll('[data-pick]').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var f = inp.files[0]; if (!f) return;

@@ -169,6 +169,8 @@ a{color:var(--gold)} a:hover{color:var(--gold2)}
   .hero-cta{margin-top:18px;gap:10px;flex-wrap:nowrap}
   .hero-cta .btn{flex:1;min-height:46px;padding:0 12px;font-size:14px}
   .statement{padding:110px 24px}
+  .statement h2{font-size:clamp(27px,7.6vw,40px)}
+  .notes-sec h2,.pkgs-sec h2,.process h2,.booking h2{font-size:clamp(28px,8vw,40px)}
   .portfolio{padding-top:110px;gap:110px}
   .split{grid-template-columns:minmax(0,1fr);gap:36px}
   .flip>:first-child{order:0}
@@ -183,7 +185,7 @@ a{color:var(--gold)} a:hover{color:var(--gold2)}
   .book{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
   .panel{padding:22px 12px 20px;border-radius:24px}
   .cal-head{margin-bottom:18px;padding:0 4px}
-  .cal-head p{font-size:30px}
+  .cal-head p{font-size:clamp(24px,7.4vw,30px)}
   .dow{font-size:13px;margin-bottom:10px}
   .legend{padding:0 6px;font-size:13px;gap:14px 18px}
   .form{padding:0 6px}
@@ -316,6 +318,12 @@ body.lock{overflow:hidden}
 .ts.taken .sh{text-decoration:line-through;text-decoration-color:rgba(227,139,106,.85);text-decoration-thickness:1.5px}
 img[data-slot]{transition:opacity .6s var(--ease)}
 img[data-slot].swap{opacity:0}
+
+/* Textos: líneas equilibradas, sin palabras solas al final */
+h1,h2,h3,h4,.sf,.eyebrow,.cap{text-wrap:balance}
+p,li,label,.when,.m-mail .t,.m-mail .s{text-wrap:pretty}
+.btn,.ts,.tab,.pill,.badge,.price,.per,.logo,.links a,.legend span,.cal-head p{white-space:nowrap}
+.cal-head p{font-size:clamp(24px,7.4vw,30px)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}

@@ -272,7 +272,7 @@
       var l = state.sel.label;
       $('mFecha').textContent = l.charAt(0).toUpperCase() + l.slice(1);
       $('mJornada').textContent = state.shift;
-      $('mPaquete').textContent = JC.paquete(r.paquete);
+      $('mPaquete').textContent = (JC.PAQ[r.paquete] && JC.PAQ[r.paquete].corto) || JC.paquete(r.paquete);
       $('mCorreo').textContent = r.correo;
       abrirModal();
     }).catch(function () { /* error ya mostrado */ }).then(function () {
