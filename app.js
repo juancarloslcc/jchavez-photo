@@ -8,6 +8,52 @@
   var booking = document.getElementById('agendar');
   var hero = document.getElementById('inicio');
 
+  // ---------- Empezar siempre desde arriba al cargar o refrescar ----------
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
+
+  // ---------- Botones del menú: llegar exacto al contenido, sin # en la dirección ----------
+  var DESTINOS = {
+    '#inicio': null,
+    '#portafolio': '#portafolio .story',
+    '#paquetes': '#paquetes .rv',
+    '#proceso': '#proceso .rv',
+    '#agendar': '#agendar .rv'
+  };
+  function irA(hash) {
+    if (!(hash in DESTINOS)) return false;
+    var sel = DESTINOS[hash];
+    if (!sel) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return true; }
+    var target = document.querySelector(sel);
+    if (!target) return false;
+    // Mostrar ya en su lugar lo que hay en esa sección (sin la animación que lo desplaza)
+    var sec = document.querySelector(hash);
+    sec.querySelectorAll('.rv').forEach(function (el) { el.classList.add('instant', 'show'); });
+    requestAnimationFrame(function () {
+      sec.querySelectorAll('.rv.instant').forEach(function (el) { el.classList.remove('instant'); });
+    });
+    var head = nav.getBoundingClientRect().height;
+    var gap = window.innerWidth <= 860 ? 20 : 36;
+    var top = target.getBoundingClientRect().top + window.scrollY - head - gap;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    // Si algo cambió de tamaño mientras bajaba (fotos cargando), corregir al final
+    var fix = function () {
+      window.removeEventListener('scrollend', fix);
+      var off = target.getBoundingClientRect().top - head - gap;
+      if (Math.abs(off) > 4) window.scrollTo({ top: Math.max(0, window.scrollY + off), behavior: 'smooth' });
+    };
+    if ('onscrollend' in window) window.addEventListener('scrollend', fix);
+    else setTimeout(fix, 900);
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (irA(a.getAttribute('href'))) e.preventDefault();
+  });
+
   // ---------- Revelado al hacer scroll ----------
   var rv = document.querySelectorAll('.rv');
   if ('IntersectionObserver' in window && !reduce) {
