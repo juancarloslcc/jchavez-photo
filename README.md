@@ -6,7 +6,10 @@ Página del fotógrafo jchavez.photo: portafolio de graduaciones, paquetes y age
 - `index.html`, `styles.css`, `app.js` — página pública
 - `admin.html`, `admin.js` — panel privado (jchavez-photo.vercel.app/admin)
 - `config.js` — llaves públicas de Supabase y EmailJS (compartido)
-- `supabase.sql` — tablas y seguridad de la base de datos (se pega una sola vez en Supabase)
+- `supabase.sql` — tablas y seguridad de la agenda (se pega una sola vez en Supabase)
+- `supabase-fotos.sql` — fotos de la página y galería (se pega una sola vez en Supabase)
+- `galeria.html`, `galeria.js` — página pública /galeria
+- `api/evento.js` — genera el evento de calendario (.ics) para iPhone, Android y computadora
 - `vercel.json` — permite abrir /admin sin ".html"
 - `img/` — fotos optimizadas
 

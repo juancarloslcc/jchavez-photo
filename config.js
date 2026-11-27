@@ -110,11 +110,41 @@ window.JC = (function () {
     return window.__jcdb;
   }
 
+
+  // ---------- Fotos ----------
+  function fotoUrl(path) { return CFG.supabaseUrl + '/storage/v1/object/public/fotos/' + path; }
+
+  // Comprime una foto en el navegador: devuelve { blob, w, h }
+  function comprimir(file, maxLado, calidad) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, maxLado / Math.max(w, h));
+        var cw = Math.round(w * s), ch = Math.round(h * s);
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { b ? resolve({ blob: b, w: cw, h: ch }) : reject(new Error('No se pudo comprimir')); }, 'image/jpeg', calidad || 0.84);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Formato no compatible')); };
+      img.src = url;
+    });
+  }
+
+  // ---------- Calendario universal (.ics: iPhone, Android, Mac, Outlook) ----------
+  function icsLink(o, origin) {
+    var q = new URLSearchParams({
+      t: o.titulo, d: o.fecha, h: (o.hora || '08:00').slice(0, 5), dur: String(o.horas || 3),
+      loc: o.lugar || '', desc: o.detalles || ''
+    });
+    return (origin || location.origin) + '/api/evento?' + q.toString();
+  }
+
   return {
     CFG: CFG, PAQ: PAQ, MESES: MESES, DIAS: DIAS,
     esc: esc, iso: iso, parseISO: parseISO, fechaLarga: fechaLarga, hora12: hora12,
     paquete: paquete, soloDigitos: soloDigitos, gcalLink: gcalLink,
     correoSolicitud: correoSolicitud, correoConfirmada: correoConfirmada,
-    enviar: enviar, db: db
+    enviar: enviar, db: db, fotoUrl: fotoUrl, comprimir: comprimir, icsLink: icsLink
   };
 })();

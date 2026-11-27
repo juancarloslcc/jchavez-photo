@@ -10,6 +10,7 @@
 
   // ---------- Empezar siempre desde arriba al cargar o refrescar ----------
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  var hashInicial = location.hash;
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   window.scrollTo(0, 0);
   window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
@@ -190,9 +191,13 @@
     shiftBtns.forEach(function (b) {
       var j = b.getAttribute('data-shift');
       var on = j === state.shift;
-      b.disabled = libres.indexOf(j) < 0;
+      var ocupada = !!state.sel && libres.indexOf(j) < 0;
+      b.disabled = !state.sel || ocupada;
       b.classList.toggle('on', on);
+      b.classList.toggle('taken', ocupada);
+      b.innerHTML = '<span class="sh">' + j + '</span>' + (ocupada ? '<small>Ocupado</small>' : '');
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', j + (ocupada ? ', ocupado' : ''));
     });
     sendBtn.disabled = state.sending || !(state.sel && state.shift);
   }
@@ -298,4 +303,24 @@
 
   $('year').textContent = new Date().getFullYear();
   renderCal(); renderSel(); cargarMes();
+
+  // ---------- Fotos de la página (las que el fotógrafo cambia desde el panel) ----------
+  try {
+    JC.db().from('site_photos').select('slot,path').then(function (res) {
+      (res.data || []).forEach(function (r) {
+        var img = document.querySelector('img[data-slot="' + r.slot + '"]');
+        if (!img) return;
+        var url = JC.fotoUrl(r.path);
+        var pre = new Image();
+        pre.onload = function () {
+          img.classList.add('swap');
+          setTimeout(function () { img.src = url; img.classList.remove('swap'); }, 250);
+        };
+        pre.src = url;
+      });
+    });
+  } catch (e) { /* sin conexión: quedan las fotos de ejemplo */ }
+
+  // Si llegó desde otra página con #agendar o #paquetes, bajar ahí
+  if (hashInicial && hashInicial in DESTINOS) setTimeout(function () { irA(hashInicial); }, 450);
 })();

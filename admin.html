@@ -77,6 +77,47 @@
     .block-form{grid-template-columns:minmax(0,1fr)}
     .tabs{margin:24px 0 20px}
   }
+
+  .intro{margin:0 0 22px;color:var(--muted);font-size:15px}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding-bottom:80px}
+  .slot{background:var(--navy);border:1px solid rgba(246,241,231,.1);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+  .slot .ph{aspect-ratio:4/5;background:#0F1626;overflow:hidden;position:relative}
+  .slot .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
+  .slot .ph .new{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .slot .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .slot h4{margin:0;font-family:var(--serif);font-size:24px;font-weight:500}
+  .slot .where{margin:0;font-size:13px;color:var(--faint);line-height:1.5}
+  .slot .tip{margin:0;font-size:12px;color:var(--gold)}
+  .slot .row{display:flex;gap:10px;margin-top:auto}
+  .slot .row .btn{flex:1;min-height:44px;padding:0 14px;font-size:14px}
+  .gal-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin-bottom:18px}
+  .gal-head .t{margin:0;font-family:var(--serif);font-size:26px}
+  .gal-head .s{margin:4px 0 0;font-size:14px;color:var(--muted2);line-height:1.5}
+  .up-btn{flex:none;cursor:pointer}
+  .up-status{margin:0 0 18px;padding:12px 16px;border-radius:14px;background:rgba(201,168,106,.1);border:1px solid rgba(201,168,106,.3);color:var(--gold);font-size:14px}
+  .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:90px}
+  .gitem{background:var(--navy);border:1px solid rgba(246,241,231,.1);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,transform .3s,opacity .3s}
+  .gitem.dragging{opacity:.4}
+  .gitem.over{border-color:var(--gold);transform:scale(1.02)}
+  .gitem .gph{position:relative;flex:none;aspect-ratio:4/5;background:#0F1626;cursor:grab;overflow:hidden}
+  .gitem .gph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .gitem .num{position:absolute;top:10px;left:10px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:rgba(7,11,20,.8);color:var(--gold);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .gitem .gbd{padding:12px;display:flex;flex-direction:column;gap:10px}
+  .gitem .fld{min-height:42px;padding:9px 12px;font-size:14px}
+  .gtools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .gtools button{min-height:40px;padding:0;border-radius:10px;border:1px solid rgba(246,241,231,.16);background:transparent;color:var(--muted);font:600 12px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:all .3s}
+  .gtools button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .gtools button:disabled{opacity:.3;cursor:default}
+  .gtools .del{color:#F2B8A2;border-color:rgba(227,139,106,.35)}
+  .gtools .del.sure{background:#E38B6A;color:#0B1220;border-color:#E38B6A}
+  .cal-alt{display:block;text-align:center;font-size:13px;color:var(--muted2);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+  .cal-alt:hover{color:var(--gold)}
+  @media (max-width:760px){
+    .gal-head{flex-direction:column;align-items:stretch;padding:20px}
+    .ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .gtools button{min-height:44px}
+    .slots{grid-template-columns:minmax(0,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -110,6 +151,8 @@
       <button class="tab" data-tab="confirmada" type="button">Confirmadas <span class="count" id="cConf">0</span></button>
       <button class="tab" data-tab="historial" type="button">Historial</button>
       <button class="tab" data-tab="bloqueos" type="button">Bloquear días</button>
+      <button class="tab" data-tab="fotos" type="button">Fotos de la página</button>
+      <button class="tab" data-tab="galeria" type="button">Galería <span class="count" id="cGal">0</span></button>
     </nav>
 
     <div id="resView" class="list"></div>
@@ -129,6 +172,23 @@
         <button class="btn gold" type="submit">Bloquear</button>
       </form>
       <div class="list" id="blkList"></div>
+    </div>
+
+    <div id="fotosView" hidden>
+      <p class="intro">Estas son las fotos fijas de la página principal. Toca <b>Cambiar foto</b> para reemplazar cualquiera.</p>
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div id="galView" hidden>
+      <div class="gal-head panel">
+        <div>
+          <p class="t">Tu galería</p>
+          <p class="s">Se ve en <a href="/galeria" target="_blank" rel="noopener">jchavez-photo.vercel.app/galeria</a>. Sube varias fotos a la vez y ordénalas a tu gusto: la primera es la que se ve primero.</p>
+        </div>
+        <label class="btn gold up-btn">Subir fotos<input type="file" id="galInput" accept="image/*" multiple hidden></label>
+      </div>
+      <p class="up-status" id="upStatus" hidden></p>
+      <div class="ggrid" id="ggrid"></div>
     </div>
   </main>
 </div>
