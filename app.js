@@ -52,13 +52,14 @@
   // Por ahora los días ocupados son de ejemplo. Luego vendrán de Supabase (panel del fotógrafo).
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-  var HORAS = ['8:00 a.m.', '10:00 a.m.', '3:00 p.m.', '4:30 p.m.'];
   var OCUPADOS = [5, 12, 13, 19, 26];
+  var PAQ = { esencial: 'Esencial (Q700)', signature: 'Signature (Q900)', legacy: 'Legacy (Q1,100)', grupal: 'Graduarse juntos (Q525 por persona)' };
 
-  var state = { m: 0, sel: null, time: null };
+  var state = { m: 0, sel: null, shift: null };
   var $ = function (id) { return document.getElementById(id); };
-  var daysEl = $('days'), monthEl = $('month'), timesEl = $('times'), selText = $('selText');
-  var sendBtn = $('send'), form = $('form'), done = $('done');
+  var daysEl = $('days'), monthEl = $('month'), shiftEl = $('shift'), selText = $('selText');
+  var sendBtn = $('send'), form = $('form'), done = $('done'), pkgSel = $('pkg');
+  var shiftBtns = shiftEl.querySelectorAll('[data-shift]');
 
   function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 
@@ -88,7 +89,6 @@
         (function (dt, key) {
           b.addEventListener('click', function () {
             state.sel = { key: key, label: DIAS[dt.getDay()] + ' ' + dt.getDate() + ' de ' + MESES[dt.getMonth()].toLowerCase() };
-            state.time = null;
             renderCal(); renderSel();
           });
         })(dt, key);
@@ -100,39 +100,48 @@
   function renderSel() {
     if (!state.sel) {
       selText.textContent = 'Elige un día en el calendario';
-      timesEl.hidden = true;
+      shiftEl.hidden = true;
     } else {
       var l = state.sel.label;
-      selText.textContent = l.charAt(0).toUpperCase() + l.slice(1) + (state.time ? ' · ' + state.time : '');
-      timesEl.hidden = false;
-      timesEl.innerHTML = '';
-      HORAS.forEach(function (h) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ts' + (state.time === h ? ' on' : '');
-        b.textContent = h;
-        b.addEventListener('click', function () { state.time = h; renderSel(); });
-        timesEl.appendChild(b);
-      });
+      selText.textContent = l.charAt(0).toUpperCase() + l.slice(1) + (state.shift ? ' · ' + state.shift : '');
+      shiftEl.hidden = false;
     }
-    sendBtn.disabled = !(state.sel && state.time);
+    shiftBtns.forEach(function (b) {
+      var on = b.getAttribute('data-shift') === state.shift;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    sendBtn.disabled = !(state.sel && state.shift);
   }
+
+  shiftBtns.forEach(function (b) {
+    b.addEventListener('click', function () { state.shift = b.getAttribute('data-shift'); renderSel(); });
+  });
+
+  // Botones "Reservar este paquete" → eligen el paquete en el formulario
+  document.querySelectorAll('[data-pkg]').forEach(function (a) {
+    a.addEventListener('click', function () { pkgSel.value = a.getAttribute('data-pkg'); });
+  });
 
   $('prev').addEventListener('click', function () { if (state.m > 0) { state.m--; renderCal(); } });
   $('next').addEventListener('click', function () { state.m++; renderCal(); });
 
+  function flag(f) { f.classList.add('err'); f.focus(); setTimeout(function () { f.classList.remove('err'); }, 1800); }
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    if (!(state.sel && state.time)) return;
-    var bad = Array.prototype.find.call(form.querySelectorAll('.fld'), function (f) { return !f.value.trim(); });
-    if (bad) { bad.focus(); bad.style.borderColor = '#E38B6A'; setTimeout(function () { bad.style.borderColor = ''; }, 1600); return; }
-    // Demostración: aquí se guardará la reserva en Supabase.
-    $('doneText').textContent = 'Apartamos el ' + state.sel.label + ' a las ' + state.time + '. Te escribiremos por WhatsApp para confirmar.';
+    if (!(state.sel && state.shift)) return;
+    var req = form.querySelectorAll('[required]');
+    for (var i = 0; i < req.length; i++) {
+      if (!req[i].value.trim() || !req[i].checkValidity()) { flag(req[i]); return; }
+    }
+    // Demostración: aquí se guardará la reserva en Supabase y se enviarán los correos (EmailJS).
+    $('doneText').textContent = 'Recibí tu solicitud para el ' + state.sel.label + ' (' + state.shift.toLowerCase() + '), paquete ' + PAQ[pkgSel.value] + '. Te escribiré por WhatsApp para confirmar y coordinar el 50% de anticipo.';
     form.hidden = true; done.hidden = false;
   });
 
   $('again').addEventListener('click', function () {
-    state.sel = null; state.time = null; form.reset();
+    state.sel = null; state.shift = null; form.reset();
     done.hidden = true; form.hidden = false;
     renderCal(); renderSel();
   });
