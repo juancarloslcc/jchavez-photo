@@ -143,15 +143,35 @@ window.JC = (function () {
 
   // Une las dos últimas palabras de cada párrafo/título para que nunca quede una palabra sola abajo
   var hechos = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  var NB = ' ';
+  function pegar(txt) {
+    var prev;
+    // el guion largo se queda con la palabra anterior (nunca empieza una línea)
+    txt = txt.replace(/[ \u00A0]+([–—])[ \u00A0]+/g, NB + '$1 ');
+    // 1) palabras de 1-2 letras se pegan a la siguiente (y, a, de, el, mi, tu…)
+    do { prev = txt; txt = txt.replace(/(^|[\s (“"¿¡])([^\s ]{1,2}) (?=\S)/g, '$1$2' + NB); } while (txt !== prev);
+    // 2) primera palabra corta de una oración se pega a la siguiente (Mi objetivo, Los grandes…)
+    txt = txt.replace(/([.!?:;]["”»]?[\s ]+)([^\s ]{1,3}) (?=\S)/g, '$1$2' + NB);
+    // palabra corta al final de un fragmento (antes de una negrita) se pega a lo que sigue
+    txt = txt.replace(/(^|[\s\u00A0])([^\s\u00A0]{1,2}) $/, '$1$2' + NB);
+    // 3) números con su palabra (2 semanas, 15 minutos)
+    txt = txt.replace(/(\d+) (?=[A-Za-zÁÉÍÓÚáéíóúñÑ])/g, '$1' + NB);
+    return txt;
+  }
   function noViudas(root) {
-    (root || document).querySelectorAll('p, li, h1, h2, h3, h4, .when, .cap').forEach(function (el) {
-      if (el.closest('.btn, input, select, textarea, .ts, .tab')) return;
-      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), last = null, n;
-      while ((n = w.nextNode())) if (n.data.trim()) last = n;
-      if (!last || (hechos && hechos.has(last))) return;
-      var t = last.data.replace(/\s+$/, ''), i = t.lastIndexOf(' ');
-      if (i > 0 && t.length - i < 16) last.data = t.slice(0, i) + ' ' + t.slice(i + 1) + last.data.slice(t.length);
-      if (hechos) hechos.add(last);
+    (root || document).querySelectorAll('p, li, h1, h2, h3, h4, .when, .cap, label, .note, .shift-note').forEach(function (el) {
+      if (el.closest('.btn, input, select, textarea, .ts, .tab, .logo')) return;
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n;
+      while ((n = w.nextNode())) if (n.data.trim() && !n.parentNode.closest('input,select,textarea,option')) nodes.push(n);
+      if (!nodes.length) return;
+      nodes.forEach(function (t) { if (!(hechos && hechos.has(t))) { var v = pegar(t.data); if (v !== t.data) t.data = v; } });
+      // la última palabra nunca queda sola en la última línea
+      var last = nodes[nodes.length - 1];
+      if (!(hechos && hechos.has(last))) {
+        var t = last.data.replace(/\s+$/, ''), i = t.lastIndexOf(' ');
+        if (i > 0 && t.length - i < 16) last.data = t.slice(0, i) + NB + t.slice(i + 1) + last.data.slice(t.length);
+      }
+      if (hechos) nodes.forEach(function (x) { hechos.add(x); });
     });
   }
   if (document.readyState !== 'loading') setTimeout(noViudas, 0);
