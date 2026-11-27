@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel — jchavez.photo</title>
+<meta name="theme-color" content="#070B14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{min-height:100vh}
+  .a-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+  .a-head{position:sticky;top:0;z-index:20;background:rgba(7,11,20,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,168,106,.16)}
+  .a-head .a-wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .a-head .logo{font-size:19px}
+  .a-head small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.24em;color:var(--faint);margin-top:2px}
+  .link-btn{background:none;border:0;color:var(--muted2);font:600 14px var(--sans);cursor:pointer;padding:10px 0;min-height:44px}
+  .link-btn:hover{color:var(--text)}
+
+  /* Login */
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login .panel{width:100%;max-width:420px;padding:44px 36px;text-align:center}
+  .login h1{margin:18px 0 6px;font-size:36px;font-weight:500}
+  .login p.sub{margin:0 0 28px;color:var(--muted2);font-size:15px}
+  .login form{display:flex;flex-direction:column;gap:18px;text-align:left}
+
+  /* Pestañas */
+  .tabs{display:flex;gap:8px;margin:36px 0 28px;overflow-x:auto;padding-bottom:4px}
+  .tab{flex:none;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(246,241,231,.16);background:transparent;color:var(--muted);font:600 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .3s}
+  .tab:hover{border-color:var(--gold);color:var(--text)}
+  .tab.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+  .count{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(246,241,231,.12);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  .tab.on .count{background:rgba(11,18,32,.18)}
+
+  .list{display:flex;flex-direction:column;gap:16px;padding-bottom:80px}
+  .empty{padding:56px 24px;text-align:center;color:var(--faint);border:1px dashed rgba(246,241,231,.14);border-radius:24px}
+  .res{background:var(--navy);border:1px solid rgba(246,241,231,.1);border-radius:22px;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:start;animation:in .6s var(--ease) both}
+  .res.confirmada{border-color:rgba(201,168,106,.45)}
+  .res h3{margin:0;font-size:26px;font-weight:500;line-height:1.15}
+  .when{margin:6px 0 14px;font-size:15px;color:var(--gold);font-weight:600}
+  .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;font-size:14px;color:var(--muted)}
+  .meta b{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:2px}
+  .meta p{margin:0}
+  .meta a{color:var(--text);text-decoration:none;word-break:break-all}
+  .meta a:hover{color:var(--gold)}
+  .pill{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .pill.pendiente{background:rgba(246,241,231,.08);color:var(--muted)}
+  .pill.confirmada{background:rgba(201,168,106,.16);color:var(--gold)}
+  .pill.cancelada{background:rgba(227,139,106,.12);color:#F2B8A2}
+  .actions{display:flex;flex-direction:column;gap:10px;min-width:240px}
+  .actions .btn{width:100%;min-height:46px;padding:0 20px;font-size:14px}
+  .actions label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted2)}
+  .danger{background:transparent;border:1px solid rgba(227,139,106,.4);color:#F2B8A2}
+  .danger:hover{background:rgba(227,139,106,.1);color:#F2B8A2}
+  .danger.sure{background:#E38B6A;color:#0B1220;border-color:#E38B6A}
+  .small-note{margin:0;font-size:12px;color:var(--faint);text-align:center}
+  .ok-msg{margin:0;padding:10px 12px;border-radius:12px;background:rgba(201,168,106,.12);color:var(--gold);font-size:13px;text-align:center}
+
+  .block-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:end;margin-bottom:24px}
+  .block-form label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--muted2)}
+  .blk-row{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--navy);border:1px solid rgba(246,241,231,.1);border-radius:18px;padding:16px 20px}
+  .blk-row p{margin:0}
+  .blk-row .t{font-weight:600}
+  .blk-row .n{font-size:13px;color:var(--faint);margin-top:2px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;background:#F6F1E7;color:#0B1220;padding:14px 22px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.4);transition:all .5s var(--ease);pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  input[type=date].fld,input[type=time].fld{color-scheme:dark}
+
+  @media (max-width:760px){
+    .a-wrap{padding:0 16px}
+    .res{grid-template-columns:minmax(0,1fr);padding:22px 20px}
+    .meta{grid-template-columns:minmax(0,1fr)}
+    .actions{min-width:0}
+    .block-form{grid-template-columns:minmax(0,1fr)}
+    .tabs{margin:24px 0 20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Inicio de sesión -->
+<section class="login" id="loginView" hidden>
+  <div class="panel">
+    <p class="logo">JCHAVEZ<span>.</span>PHOTO</p>
+    <h1 class="sf">Panel de reservas</h1>
+    <p class="sub">Ingresa con tu correo y contraseña.</p>
+    <form id="loginForm" novalidate>
+      <label>Correo<input class="fld" type="email" name="email" autocomplete="username" required></label>
+      <label>Contraseña<input class="fld" type="password" name="password" autocomplete="current-password" required></label>
+      <p class="err-msg" id="loginErr" role="alert" hidden></p>
+      <button class="btn gold" type="submit" id="loginBtn">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- Panel -->
+<div id="appView" hidden>
+  <header class="a-head">
+    <div class="a-wrap">
+      <div><a href="/" class="logo">JCHAVEZ<span>.</span>PHOTO</a><small>PANEL DE RESERVAS</small></div>
+      <button class="link-btn" id="logout" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+  <main class="a-wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="pendiente" type="button">Pendientes <span class="count" id="cPend">0</span></button>
+      <button class="tab" data-tab="confirmada" type="button">Confirmadas <span class="count" id="cConf">0</span></button>
+      <button class="tab" data-tab="historial" type="button">Historial</button>
+      <button class="tab" data-tab="bloqueos" type="button">Bloquear días</button>
+    </nav>
+
+    <div id="resView" class="list"></div>
+
+    <div id="blkView" hidden>
+      <form class="block-form panel" id="blkForm" novalidate>
+        <label>Fecha<input class="fld" type="date" name="fecha" required></label>
+        <label>Qué bloquear
+          <select class="fld sel" name="jornada">
+            <option value="">Día completo</option>
+            <option value="Mañana">Solo mañana</option>
+            <option value="Tarde">Solo tarde</option>
+            <option value="Noche">Solo noche</option>
+          </select>
+        </label>
+        <label>Nota (opcional)<input class="fld" type="text" name="nota" placeholder="Ej. Viaje, otro evento"></label>
+        <button class="btn gold" type="submit">Bloquear</button>
+      </form>
+      <div class="list" id="blkList"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
